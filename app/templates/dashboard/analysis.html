@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Analyse {{ analysis_type|capitalize }}{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div>
+        <h1>
+            {% if analysis_type == 'production' %}🌾 Analyse Production
+            {% elif analysis_type == 'prix' %}💰 Analyse Prix & Profit
+            {% else %}📈 Analyse Rentabilité
+            {% endif %}
+        </h1>
+        <p class="subtitle">{{ indicators.count }} enregistrement(s) analysé(s)</p>
+    </div>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary">← Retour au dashboard</a>
+</div>
+
+<!-- KPI résumés -->
+<div class="kpi-grid" style="margin-top:1.5rem;">
+    <div class="kpi-card">
+        <div class="kpi-icon">📦</div>
+        <div class="kpi-value">{{ indicators.count }}</div>
+        <div class="kpi-label">Entrées</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon">⚡</div>
+        <div class="kpi-value">{{ "%.2f"|format(indicators.avg_rendement) }}</div>
+        <div class="kpi-label">Rendement moy (t/ha)</div>
+    </div>
+    <div class="kpi-card {% if indicators.total_profit >= 0 %}kpi-positive{% else %}kpi-negative{% endif %}">
+        <div class="kpi-icon">💵</div>
+        <div class="kpi-value">{{ "{:,.0f}".format(indicators.total_profit) }}</div>
+        <div class="kpi-label">Profit total (FCFA)</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-value">{{ "%.2f"|format(indicators.min_rendement) }} – {{ "%.2f"|format(indicators.max_rendement) }}</div>
+        <div class="kpi-label">Plage rendement (t/ha)</div>
+    </div>
+</div>
+
+<!-- Graphique principal -->
+{% if chart and chart.image_base64 %}
+<div class="chart-card" style="margin-top:1.5rem;max-width:860px;">
+    <h3 class="chart-title">{{ chart.title }}</h3>
+    <img src="data:image/png;base64,{{ chart.image_base64 }}"
+         alt="{{ chart.title }}" class="chart-img">
+</div>
+{% else %}
+<div class="empty-state" style="margin-top:2rem;">
+    <span class="empty-icon">📉</span>
+    <p>Pas assez de données pour générer ce graphique.</p>
+</div>
+{% endif %}
+{% endblock %}

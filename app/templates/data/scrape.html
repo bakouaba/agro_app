@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Import Scraping{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>🔍 Import par Scraping</h1>
+        <p class="subtitle">Extrayez des données agricoles depuis n'importe quelle URL</p>
+    </div>
+
+    <div class="scrape-card">
+        <!-- Pipeline visuel -->
+        <div class="pipeline-visual">
+            <div class="pipeline-step active">
+                <span class="step-icon">🔗</span>
+                <span class="step-label">URL</span>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+                <span class="step-icon">🌐</span>
+                <span class="step-label">Scraping</span>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+                <span class="step-icon">⚙️</span>
+                <span class="step-label">Extraction</span>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+                <span class="step-icon">🗄️</span>
+                <span class="step-label">Stockage</span>
+            </div>
+            <div class="pipeline-arrow">→</div>
+            <div class="pipeline-step">
+                <span class="step-icon">📊</span>
+                <span class="step-label">Dashboard</span>
+            </div>
+        </div>
+
+        <!-- Formulaire -->
+        <form method="POST" action="{{ url_for('data.scrape') }}" class="scrape-form" id="scrapeForm">
+            <div class="form-group">
+                <label for="url">URL de la source de données</label>
+                <div class="url-input-group">
+                    <input type="url" id="url" name="url" required
+                           placeholder="https://exemple.com/donnees-agricoles"
+                           class="form-input url-input">
+                    <button type="button" class="btn btn-secondary" id="previewBtn">
+                        👁 Prévisualiser
+                    </button>
+                </div>
+                <small class="form-hint">La page doit contenir un tableau HTML avec des colonnes culture, superficie, production, etc.</small>
+            </div>
+
+            <!-- Zone de prévisualisation -->
+            <div id="previewZone" class="preview-zone hidden">
+                <h4>Aperçu des données détectées</h4>
+                <div id="previewContent"></div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    🚀 Importer les données
+                </button>
+                <a href="{{ url_for('data.list_data') }}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('previewBtn').addEventListener('click', async () => {
+    const url = document.getElementById('url').value.trim();
+    if (!url) { alert('Veuillez saisir une URL.'); return; }
+
+    const btn = document.getElementById('previewBtn');
+    btn.textContent = '⏳ Chargement…';
+    btn.disabled = true;
+
+    try {
+        const res = await fetch("{{ url_for('data.scrape_preview') }}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({url}),
+        });
+        const data = await res.json();
+        const zone = document.getElementById('previewZone');
+        const content = document.getElementById('previewContent');
+        zone.classList.remove('hidden');
+
+        if (data.error) {
+            content.innerHTML = `<p class="error-msg">❌ ${data.error}</p>`;
+        } else if (data.count === 0) {
+            content.innerHTML = `<p class="warn-msg">⚠️ Aucune donnée détectée.</p>`;
+        } else {
+            let html = `<p class="success-msg">✅ ${data.count} enregistrement(s) détecté(s)</p>`;
+            html += '<table class="preview-table"><thead><tr><th>Culture</th><th>Région</th><th>Superficie</th><th>Production</th><th>Prix</th></tr></thead><tbody>';
+            data.data.slice(0, 10).forEach(r => {
+                html += `<tr><td>${r.culture}</td><td>${r.region}</td><td>${r.superficie}</td><td>${r.production}</td><td>${r.prix}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            if (data.count > 10) html += `<p class="preview-note">… et ${data.count - 10} autres</p>`;
+            content.innerHTML = html;
+        }
+    } catch(e) {
+        document.getElementById('previewContent').innerHTML = `<p class="error-msg">❌ Erreur réseau.</p>`;
+    } finally {
+        btn.textContent = '👁 Prévisualiser';
+        btn.disabled = false;
+    }
+});
+</script>
+{% endblock %}

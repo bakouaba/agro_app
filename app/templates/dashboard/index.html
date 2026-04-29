@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <!-- En-tête -->
+    <div class="page-header">
+        <h1>📊 Tableau de Bord Agricole</h1>
+        <p class="subtitle">Vue d'ensemble de vos données de production</p>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filter-panel">
+        <form method="GET" action="{{ url_for('dashboard.index') }}" class="filter-form">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Culture</label>
+                    <select name="culture_type" class="filter-select">
+                        <option value="">Toutes</option>
+                        {% for c in dashboard.available_cultures %}
+                        <option value="{{ c }}" {% if filters.culture_type == c %}selected{% endif %}>{{ c|capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Région</label>
+                    <select name="region" class="filter-select">
+                        <option value="">Toutes</option>
+                        {% for r in dashboard.available_regions %}
+                        <option value="{{ r }}" {% if filters.region == r %}selected{% endif %}>{{ r }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Du</label>
+                    <input type="date" name="date_from" class="filter-input"
+                           value="{{ filters.date_from or '' }}">
+                </div>
+                <div class="filter-group">
+                    <label>Au</label>
+                    <input type="date" name="date_to" class="filter-input"
+                           value="{{ filters.date_to or '' }}">
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary">Reset</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Boutons d'analyse -->
+    <div class="analysis-buttons">
+        <a href="{{ url_for('dashboard.analysis', analysis_type='production') }}" class="btn-analysis">
+            🌾 Analyse Production
+        </a>
+        <a href="{{ url_for('dashboard.analysis', analysis_type='prix') }}" class="btn-analysis">
+            💰 Analyse Prix
+        </a>
+        <a href="{{ url_for('dashboard.analysis', analysis_type='rentabilite') }}" class="btn-analysis">
+            📈 Rentabilité
+        </a>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon">📦</div>
+            <div class="kpi-value">{{ dashboard.indicators.count }}</div>
+            <div class="kpi-label">Entrées</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon">🌍</div>
+            <div class="kpi-value">{{ "%.1f"|format(dashboard.indicators.total_superficie) }}</div>
+            <div class="kpi-label">Ha totaux</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon">🌾</div>
+            <div class="kpi-value">{{ "%.1f"|format(dashboard.indicators.total_production) }}</div>
+            <div class="kpi-label">Tonnes produites</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon">⚡</div>
+            <div class="kpi-value">{{ "%.2f"|format(dashboard.indicators.avg_rendement) }}</div>
+            <div class="kpi-label">Rendement moy (t/ha)</div>
+        </div>
+        <div class="kpi-card {% if dashboard.indicators.total_profit >= 0 %}kpi-positive{% else %}kpi-negative{% endif %}">
+            <div class="kpi-icon">💵</div>
+            <div class="kpi-value">{{ "{:,.0f}".format(dashboard.indicators.total_profit) }}</div>
+            <div class="kpi-label">Profit total (FCFA)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon">📉</div>
+            <div class="kpi-value">{{ "{:,.0f}".format(dashboard.indicators.total_cost) }}</div>
+            <div class="kpi-label">Coûts totaux (FCFA)</div>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    {% if dashboard.charts %}
+    <div class="charts-grid">
+        {% for chart in dashboard.charts %}
+        {% if chart.image_base64 %}
+        <div class="chart-card">
+            <h3 class="chart-title">{{ chart.title }}</h3>
+            <img src="data:image/png;base64,{{ chart.image_base64 }}"
+                 alt="{{ chart.title }}" class="chart-img">
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-icon">🌱</span>
+        <p>Aucune donnée disponible. <a href="{{ url_for('data.add') }}">Ajouter des données</a> ou
+           <a href="{{ url_for('data.scrape') }}">importer via scraping</a>.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

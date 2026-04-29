@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle entrée{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>➕ Saisie de données agricoles</h1>
+        <p class="subtitle">Renseignez les informations de votre production</p>
+    </div>
+
+    <div style="background:var(--white);border-radius:var(--radius-lg);padding:2rem;box-shadow:var(--shadow-sm);border:1px solid var(--sand);">
+        <form method="POST" action="{{ url_for('data.add') }}">
+
+            <h3 style="color:var(--green-900);margin-bottom:1.25rem;font-size:1rem;border-bottom:1px solid var(--sand);padding-bottom:.75rem;">📂 Données catégorielles</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem;">
+                <div class="form-group">
+                    <label>Type de culture *</label>
+                    <select name="culture_type" class="form-input" required>
+                        {% for c in cultures %}<option value="{{ c }}">{{ c|capitalize }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Région *</label>
+                    <select name="region" class="form-input" required>
+                        {% for r in regions %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Type de sol</label>
+                    <select name="soil_type" class="form-input">
+                        <option value="">— Non renseigné —</option>
+                        {% for s in soils %}<option value="{{ s }}">{{ s|capitalize }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Méthode agricole</label>
+                    <select name="farming_method" class="form-input">
+                        <option value="">— Non renseigné —</option>
+                        {% for m in methods %}<option value="{{ m }}">{{ m|capitalize }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <h3 style="color:var(--green-900);margin-bottom:1.25rem;font-size:1rem;border-bottom:1px solid var(--sand);padding-bottom:.75rem;">🔢 Données numériques</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem;">
+                <div class="form-group">
+                    <label>Superficie (ha) *</label>
+                    <input type="number" name="superficie" step="0.01" min="0" class="form-input" required placeholder="ex: 5.5">
+                </div>
+                <div class="form-group">
+                    <label>Quantité produite (t) *</label>
+                    <input type="number" name="quantity_produced" step="0.01" min="0" class="form-input" required placeholder="ex: 12.3">
+                </div>
+                <div class="form-group">
+                    <label>Prix unitaire (FCFA/t) *</label>
+                    <input type="number" name="price_per_unit" step="0.01" min="0" class="form-input" required placeholder="ex: 250000">
+                </div>
+                <div class="form-group">
+                    <label>Coût de production (FCFA) *</label>
+                    <input type="number" name="production_cost" step="0.01" min="0" class="form-input" required placeholder="ex: 800000">
+                </div>
+                <div class="form-group">
+                    <label>Date de récolte</label>
+                    <input type="date" name="harvest_date" class="form-input">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Notes</label>
+                <textarea name="notes" class="form-input" rows="3" placeholder="Observations, conditions particulières…" style="resize:vertical;"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+                <a href="{{ url_for('data.list_data') }}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

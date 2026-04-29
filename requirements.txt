@@ -1,0 +1,10 @@
+Flask==3.0.3
+SQLAlchemy==2.0.35
+psycopg2-binary==2.9.9
+Werkzeug==3.0.4
+beautifulsoup4==4.12.3
+requests==2.32.3
+matplotlib==3.9.2
+seaborn==0.13.2
+pandas==2.2.3
+lxml==5.3.0

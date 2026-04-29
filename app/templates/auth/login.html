@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="auth-logo">🌾</span>
+            <h1>AgroData</h1>
+            <p>Plateforme d'analyse agricole</p>
+        </div>
+        <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form">
+            <div class="form-group">
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" id="username" name="username" required
+                       placeholder="Votre identifiant" class="form-input" autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" required
+                       placeholder="••••••••" class="form-input">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Se connecter</button>
+        </form>
+        <div class="auth-footer">
+            <p>Pas encore de compte ? <a href="{{ url_for('auth.register') }}">S'inscrire</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
